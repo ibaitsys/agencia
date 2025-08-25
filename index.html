@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ibaitisys - Transformando Ideias em Soluções Digitais</title>
+    <meta name="description" content="Ibaitisys: Criamos soluções digitais que conectam marcas e pessoas. Especialistas em desenvolvimento web, design e marketing digital.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/images/favicon.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="assets/css/normalize.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <!-- Component Styles -->
+    <link rel="stylesheet" href="assets/css/components/header.css">
+    <link rel="stylesheet" href="assets/css/components/hero.css">
+    <link rel="stylesheet" href="assets/css/components/sections.css">
+    
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@next/dist/aos.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="preloader-spinner"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <img src="assets/images/logo-ibatisys.svg" alt="Ibaitisys Logo" class="logo-img" width="40" height="40">
+                    <span class="logo-text">Ibaitisys</span>
+                </a>
+                
+                <ul class="nav-links" id="nav-links">
+                    <li><a href="#home" class="nav-link active" data-text="Início">Início</a></li>
+                    <li><a href="#services" class="nav-link" data-text="Serviços">Serviços</a></li>
+                    <li><a href="#about" class="nav-link" data-text="Sobre">Sobre Nós</a></li>
+                    <li><a href="#portfolio" class="nav-link" data-text="Portfólio">Portfólio</a></li>
+                    <li><a href="#contact" class="nav-link nav-cta" data-text="Contato">Fale Conosco</a></li>
+                </ul>
+                
+                <button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content" data-aos="fade-up" data-aos-duration="1000">
+                    <span class="hero-badge">
+    <i class="fas fa-rocket mr-2"></i>
+    Transformação Digital
+</span>
+                    <h1 class="hero-title">Soluções digitais que <span class="highlight">impulsionam</span> seu negócio</h1>
+                    <p class="hero-subtitle">Na Ibaitisys, combinamos criatividade, tecnologia e estratégia para criar experiências digitais excepcionais que geram resultados reais para o seu negócio.</p>
+                    <div class="hero-buttons">
+                        <a href="#contact" class="btn btn-primary">
+                            <span>Iniciar Projeto</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-right"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        </a>
+                        <a href="#portfolio" class="btn btn-outline">
+                            <span>Ver Trabalhos</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-grid"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        </a>
+                    </div>
+                    
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number" data-count="150">0</div>
+                            <div class="stat-label">Projetos Concluídos</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" data-count="98">0</div>
+                            <div class="stat-label">Clientes Satisfeitos</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" data-count="12">0</div>
+                            <div class="stat-label">Anos de Experiência</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="hero-image-wrapper" data-aos="fade-left" data-aos-delay="300">
+                    <div class="hero-image">
+                        <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1470&q=80" alt="Time de desenvolvimento web trabalhando" class="img-fluid hero-main-image">
+                        <div class="hero-image-shape"></div>
+                        
+                        <div class="floating-card card-1" data-aos="fade-up" data-aos-delay="500">
+                            <div class="card-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-award"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-title">Melhor Agência 2023</div>
+                                <div class="card-subtitle">Prêmio de Excelência</div>
+                            </div>
+                        </div>
+                        
+                        <div class="floating-card card-2" data-aos="fade-up" data-aos-delay="700">
+                            <div class="card-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-users"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            </div>
+                            <div class="card-content">
+                                <div class="card-title">+50 Clientes Atendidos</div>
+                                <div class="card-subtitle">Em todo o Brasil</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="section services" id="services">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <span class="section-subtitle">O que fazemos</span>
+                <h2 class="section-title">Nossos Serviços</h2>
+                <p class="section-description">Soluções personalizadas para impulsionar sua presença digital</p>
+            </div>
+            
+            <div class="services-grid">
+                <!-- Service 1 -->
+                <div class="service-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="service-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h3 class="service-title">Criação de Sites</h3>
+                    <p class="service-description">Desenvolvemos sites responsivos, rápidos e otimizados para conversão, alinhados à identidade da sua marca.</p>
+                    <ul class="service-features">
+                        <li><i class="fas fa-check"></i> Sites Institucionais</li>
+                        <li><i class="fas fa-check"></i> Landing Pages</li>
+                        <li><i class="fas fa-check"></i> Lojas Virtuais</li>
+                    </ul>
+                </div>
+                
+                <!-- Service 2 -->
+                <div class="service-card featured" data-aos="fade-up" data-aos-delay="200">
+                    <div class="service-icon">
+                        <i class="fas fa-paint-brush"></i>
+                    </div>
+                    <h3 class="service-title">Identidade Visual</h3>
+                    <p class="service-description">Criamos identidades visuais marcantes que contam a história da sua marca de forma única e memorável.</p>
+                    <ul class="service-features">
+                        <li><i class="fas fa-check"></i> Logotipos</li>
+                        <li><i class="fas fa-check"></i> Manual da Marca</li>
+                        <li><i class="fas fa-check"></i> Materiais Gráficos</li>
+                    </ul>
+                    <div class="featured-badge">Popular</div>
+                </div>
+                
+                <!-- Service 3 -->
+                <div class="service-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="service-icon">
+                        <i class="fas fa-hashtag"></i>
+                    </div>
+                    <h3 class="service-title">Mídias Sociais</h3>
+                    <p class="service-description">Gerenciamos suas redes sociais com estratégias personalizadas para engajar seu público e aumentar sua presença online.</p>
+                    <ul class="service-features">
+                        <li><i class="fas fa-check"></i> Gestão de Redes</li>
+                        <li><i class="fas fa-check"></i> Criação de Conteúdo</li>
+                        <li><i class="fas fa-check"></i> Anúncios Patrocinados</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="400">
+                <a href="#contact" class="btn btn-primary btn-lg">Fale com nossos especialistas</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section about" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-content" data-aos="fade-up">
+                    <span class="section-subtitle">Sobre Nós</span>
+                    <h2 class="section-title">Mais que uma agência, um parceiro de negócios</h2>
+                    <p class="about-description">Na Ibaitisys, acreditamos que por trás de cada projeto existe uma história única. Nossa missão é entender profundamente o seu negócio para criar soluções digitais que realmente fazem a diferença.</p>
+                    
+                    <div class="years-experience" data-aos="fade-up" data-aos-delay="100">
+                        <span class="years-number">5+</span>
+                        <p class="years-text">Anos de Experiência</p>
+                    </div>
+                    
+                    <div class="values-grid">
+                        <div class="value-item" data-aos="fade-up" data-aos-delay="100">
+                            <div class="value-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h4>Inovação</h4>
+                            <p>Sempre buscando as melhores tecnologias e tendências do mercado.</p>
+                        </div>
+                        
+                        <div class="value-item" data-aos="fade-up" data-aos-delay="200">
+                            <div class="value-icon">
+                                <i class="fas fa-hand-holding-heart"></i>
+                            </div>
+                            <h4>Humanização</h4>
+                            <p>Colocamos pessoas no centro de tudo o que fazemos.</p>
+                        </div>
+                        
+                        <div class="value-item" data-aos="fade-up" data-aos-delay="300">
+                            <div class="value-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h4>Agilidade</h4>
+                            <p>Entregas rápidas sem abrir mão da qualidade.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="section bg-gray-50">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-subtitle">Portfólio</span>
+                <h2 class="section-title">Nossos Trabalhos Recentes</h2>
+                <p class="section-description">Confira alguns dos nossos projetos mais recentes e veja como transformamos ideias em realidade digital.</p>
+            </div>
+            
+            <div class="portfolio-filters">
+                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn" data-filter="web">Web</button>
+                <button class="filter-btn" data-filter="app">Aplicativos</button>
+                <button class="filter-btn" data-filter="design">Design</button>
+                <button class="filter-btn" data-filter="marketing">Marketing</button>
+            </div>
+            
+            <div class="portfolio-grid">
+                <!-- Web Project 1 -->
+                <div class="portfolio-item" data-category="web">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Dashboard Financeiro">
+                        <div class="portfolio-overlay">
+                            <span class="portfolio-category">Web Design</span>
+                            <h3 class="portfolio-title">Dashboard Financeiro</h3>
+                            <a href="#" class="portfolio-link">Ver Projeto <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- App Project -->
+                <div class="portfolio-item" data-category="app">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="App de Finanças">
+                        <div class="portfolio-overlay">
+                            <span class="portfolio-category">Aplicativo</span>
+                            <h3 class="portfolio-title">App de Finanças Pessoais</h3>
+                            <a href="#" class="portfolio-link">Ver Projeto <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Design Project -->
+                <div class="portfolio-item" data-category="design">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1547658719-da2b51169166?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Identidade Visual">
+                        <div class="portfolio-overlay">
+                            <span class="portfolio-category">Branding</span>
+                            <h3 class="portfolio-title">Identidade Visual Moderna</h3>
+                            <a href="#" class="portfolio-link">Ver Projeto <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Marketing Project -->
+                <div class="portfolio-item" data-category="marketing">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Estratégia Digital">
+                        <div class="portfolio-overlay">
+                            <span class="portfolio-category">Marketing Digital</span>
+                            <h3 class="portfolio-title">Estratégia de Conteúdo</h3>
+                            <a href="#" class="portfolio-link">Ver Projeto <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- E-commerce Project -->
+                <div class="portfolio-item" data-category="web">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Loja Virtual">
+                        <div class="portfolio-overlay">
+                            <span class="portfolio-category">E-commerce</span>
+                            <h3 class="portfolio-title">Loja Virtual Premium</h3>
+                            <a href="#" class="portfolio-link">Ver Projeto <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- App Project 2 -->
+                <div class="portfolio-item" data-category="app">
+                    <div class="portfolio-image">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="App de Saúde">
+                        <div class="portfolio-overlay">
+                            <span class="portfolio-category">Aplicativo</span>
+                            <h3 class="portfolio-title">App de Bem-Estar</h3>
+                            <a href="#" class="portfolio-link">Ver Projeto <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="#" class="btn btn-primary btn-lg hover:shadow-lg transform hover:-translate-y-1 transition-all duration-300">
+                    Ver Mais Projetos
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="section testimonials bg-gradient-to-b from-gray-50 to-white">
+        <div class="container">
+            <div class="section-header text-center" data-aos="fade-up">
+                <span class="section-subtitle">Depoimentos</span>
+                <h2 class="section-title">Clientes Satisfeitos</h2>
+                <p class="section-description max-w-2xl mx-auto">Veja o que nossos clientes têm a dizer sobre nossos serviços e como ajudamos a transformar seus negócios.</p>
+            </div>
+            
+            <div class="testimonials-grid" data-aos="fade-up" data-aos-delay="100">
+                <!-- Testimonial 1 -->
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-quote">"A Ibaitisys transformou completamente nossa presença digital. O site que criaram superou nossas expectativas e já vimos um aumento de 40% nas conversões em apenas 3 meses."</p>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Mariana Silva" class="author-avatar">
+                        <div class="author-info">
+                            <h5>Mariana Silva</h5>
+                            <span>CEO da NaturalLife</span>
+                        </div>
+                    </div>
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/120x40/2563eb/ffffff?text=NaturalLife" alt="NaturalLife Logo" class="h-8">
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p class="testimonial-quote">"O trabalho de identidade visual que fizeram para nossa marca foi incrível. Capturaram perfeitamente a essência do nosso negócio e nos ajudaram a nos destacar no mercado."</p>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Carlos Eduardo" class="author-avatar">
+                        <div class="author-info">
+                            <h5>Carlos Eduardo</h5>
+                            <span>Fundador da EcoMove</span>
+                        </div>
+                    </div>
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/120x40/10b981/ffffff?text=EcoMove" alt="EcoMove Logo" class="h-8">
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div class="testimonial-card">
+                    <div class="testimonial-rating">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p class="testimonial-quote">"A equipe da Ibaitisys foi fundamental na criação do nosso e-commerce. O atendimento foi impecável e o resultado final superou todas as nossas expectativas. Recomendo!"</p>
+                    <div class="testimonial-author">
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80" alt="Juliana Mendes" class="author-avatar">
+                        <div class="author-info">
+                            <h5>Juliana Mendes</h5>
+                            <span>Diretora de Marketing, TechSolutions</span>
+                        </div>
+                    </div>
+                    <div class="company-logo">
+                        <img src="https://via.placeholder.com/120x40/3b82f6/ffffff?text=TechSolutions" alt="TechSolutions Logo" class="h-8">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="testimonials-cta text-center mt-16" data-aos="fade-up" data-aos-delay="200">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Quer fazer parte do time de clientes satisfeitos?</h3>
+                <p class="text-gray-600 mb-6">Entre em contato e descubra como podemos ajudar o seu negócio a crescer.</p>
+                <a href="#contact" class="btn btn-primary hover:shadow-lg transform hover:-translate-y-1 transition-all duration-300">
+                    Fale com nossos especialistas
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact" id="contact">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-info" data-aos="fade-right">
+                    <span class="section-subtitle">Entre em Contato</span>
+                    <h2 class="section-title">Vamos transformar sua ideia em realidade</h2>
+                    <p class="contact-description">Preencha o formulário ao lado ou entre em contato por um dos canais abaixo:</p>
+                    
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <div class="contact-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="contact-details">
+                                <h4>E-mail</h4>
+                                <a href="mailto:contato@ibatisys.com.br">contato@ibatisys.com.br</a>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <div class="contact-icon">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <div class="contact-details">
+                                <h4>Telefone</h4>
+                                <a href="tel:+5511999999999">(11) 99999-9999</a>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <div class="contact-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="contact-details">
+                                <h4>Endereço</h4>
+                                <p>Av. Paulista, 1000 - São Paulo/SP</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="social-links">
+                        <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                
+                <div class="contact-form-container" data-aos="fade-left" data-aos-delay="100">
+                    <form id="contactForm" class="contact-form">
+                        <div class="form-group">
+                            <label for="name">Seu Nome *</label>
+                            <input type="text" id="name" name="name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Seu E-mail *</label>
+                            <input type="email" id="email" name="email" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Telefone (com DDD) *</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="service">Serviço de Interesse</label>
+                            <select id="service" name="service" class="form-control">
+                                <option value="">Selecione um serviço</option>
+                                <option value="website">Criação de Sites</option>
+                                <option value="branding">Identidade Visual</option>
+                                <option value="social">Mídias Sociais</option>
+                                <option value="other">Outro</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="message">Mensagem *</label>
+                            <textarea id="message" name="message" rows="5" class="form-control" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-block">Enviar Mensagem</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="section cta">
+        <div class="container">
+            <div class="cta-content" data-aos="fade-up">
+                <h2>Pronto para elevar seu negócio ao próximo nível?</h2>
+                <p>Agende uma consultoria gratuita e descubra como podemos ajudar você a alcançar seus objetivos.</p>
+                <a href="#contact" class="btn btn-light">Agendar Agora</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <a href="#" class="footer-logo">
+                        <img src="assets/images/logo-ibatisys-white.svg" alt="Ibaitisys Logo" class="logo-img">
+                        <span class="logo-text">Ibaitisys</span>
+                    </a>
+                    <p>Transformando ideias em soluções digitais inovadoras que conectam marcas e pessoas.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Links Rápidos</h4>
+                    <ul>
+                        <li><a href="#home">Início</a></li>
+                        <li><a href="#services">Serviços</a></li>
+                        <li><a href="#about">Sobre Nós</a></li>
+                        <li><a href="#portfolio">Portfólio</a></li>
+                        <li><a href="#contact">Contato</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-services">
+                    <h4>Serviços</h4>
+                    <ul>
+                        <li><a href="#">Criação de Sites</a></li>
+                        <li><a href="#">Identidade Visual</a></li>
+                        <li><a href="#">Mídias Sociais</a></li>
+                        <li><a href="#">Marketing Digital</a></li>
+                        <li><a href="#">Hospedagem</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-newsletter">
+                    <h4>Newsletter</h4>
+                    <p>Inscreva-se para receber nossas novidades e dicas exclusivas.</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Seu melhor e-mail" required>
+                        <button type="submit" class="btn btn-primary">Assinar</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="copyright">
+                    &copy; <span id="current-year">2025</span> Ibaitisys. Todos os direitos reservados.
+                </div>
+                <div class="footer-legal">
+                    <a href="#">Política de Privacidade</a>
+                    <span>|</span>
+                    <a href="#">Termos de Uso</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <a href="#" class="back-to-top" id="backToTop" aria-label="Voltar ao topo">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <!-- JavaScript -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
