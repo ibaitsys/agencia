@@ -20,32 +20,17 @@ function closeActionSheet() {
 }
 
 // Initialize PDF.js
-// When opened via file://, some browsers block workers; fall back to no-worker mode
+// Set the worker source
 if (typeof pdfjsLib !== 'undefined') {
-  if (location.protocol === 'file:') {
-    // Disable worker for local file usage to avoid CORS/worker loading errors
+  try {
+    // Try to use the worker for better performance
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  } catch (e) {
+    console.warn('Failed to load PDF.js worker, falling back to main thread', e);
+    // Fallback to main thread if worker fails to load
     pdfjsLib.GlobalWorkerOptions.workerSrc = null;
     pdfjsLib.disableWorker = true;
-  } else {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
-
-// Background settings helpers
-const BG_SETTINGS_KEY = 'readerBackgroundSettings';
-function getBackgroundSettings() {
-    try {
-        return JSON.parse(localStorage.getItem(BG_SETTINGS_KEY) || '{}');
-    } catch { return {}; }
-}
-function setBackgroundSettings(settings) {
-    localStorage.setItem(BG_SETTINGS_KEY, JSON.stringify(settings || {}));
-}
-function applyBackgroundFromSettings() {
-    const s = getBackgroundSettings();
-    readerContent.style.backgroundImage = s.image ? `url(${s.image})` : '';
-    readerContent.style.backgroundSize = s.image ? 'cover' : '';
-    readerContent.style.backgroundPosition = s.image ? 'center' : '';
-    readerContent.style.backgroundColor = s.color || '';
 }
 
 // Heuristic: identify Table of Contents/summary-like pages
@@ -80,7 +65,6 @@ function findChapterStartIndex(text, pageNumber = 1) {
         if (m && m.index !== undefined) return m.index;
     }
     return -1;
-}
 }
 
 // Build a book object from a PDF File
@@ -129,7 +113,7 @@ async function buildBookFromFile(file) {
             }
 
             if (textItems && textItems.length > 0) {
-                const pageChunks = splitIntoSentenceChunks(textItems, 4);
+                const pageChunks = splitIntoSmartChunks(textItems, { sentencesPerChunk: 2, minChars: 120, maxChars: 350 });
                 for (const ct of pageChunks) {
                     chunks.push({ type: 'text', content: ct });
                 }
@@ -254,11 +238,22 @@ function interleaveBooksIntoScreens(books) {
             screen.className = 'page';
 
             const content = document.createElement('div');
-            content.className = 'page-content';
 
             if (chunk.type === 'text') {
-                content.textContent = chunk.content;
+                // Use share-card layout and first-word styling
+                screen.className = 'page share-card';
+                content.className = 'page-content share-card-content';
+                const ct = String(chunk.content || '').trim();
+                const match = ct.match(/^(\S+)([\s\S]*)$/);
+                const fw = match ? match[1] : '';
+                const rest = match ? match[2] : ct.slice(fw.length);
+                content.innerHTML = `
+                    <div class="share-card-body"><span class="first-word">${escapeHtml(fw)}</span>${escapeHtml(rest)}</div>
+                    <div class="share-card-footer">
+                        <span class="share-card-page">Pg. ${totalPages + 1}</span>
+                    </div>`;
             } else if (chunk.type === 'image') {
+                content.className = 'page-content';
                 const img = document.createElement('img');
                 img.src = chunk.content;
                 img.alt = 'Page';
@@ -315,7 +310,6 @@ const settingsPanel = document.querySelector('.settings-panel');
 const settingsMenu = document.getElementById('settings-menu');
 const fontSizeInput = document.getElementById('font-size');
 const lineHeightInput = document.getElementById('line-height');
-const themeSelect = document.getElementById('theme');
 const skipFrontMatterCheckbox = document.getElementById('skip-front-matter');
 const minChapterPageInput = document.getElementById('min-chapter-page');
 const minChapterPageDisplay = document.getElementById('min-chapter-page-display');
@@ -428,14 +422,17 @@ function setupEventListeners() {
     
     // Handle direct file input change (if user clicks the hidden input directly)
     if (fileInput) {
-        fileInput.addEventListener('change', (e) => {
+        fileInput.addEventListener('change', async (e) => {
             console.log('File input changed (direct)');
-            if (fileInput.files && fileInput.files.length > 0) {
-                console.log('File selected (direct):', fileInput.files[0].name);
-                handleFileSelect(e).catch(error => {
+            const files = Array.from(e.target.files || []).slice(0, 4);
+            if (files.length > 0) {
+                console.log('Files selected (direct):', files.map(f => f.name));
+                try {
+                    await processMultipleFiles(files);
+                } catch (error) {
                     console.error('Error handling file selection:', error);
                     alert('Error processing the file. Please try again.');
-                });
+                }
             }
         });
     }
@@ -474,7 +471,15 @@ function setupEventListeners() {
     settingsBtn.addEventListener('click', toggleSettings);
     fontSizeInput.addEventListener('input', updateFontSize);
     lineHeightInput.addEventListener('input', updateLineHeight);
-    themeSelect.addEventListener('change', updateTheme);
+    const darkModeToggle = document.getElementById('action-toggle-dark-mode');
+    if (darkModeToggle) {
+        darkModeToggle.addEventListener('click', () => {
+            const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDarkMode ? 'light' : 'dark');
+            saveSettings();
+            closeActionSheet();
+        });
+    }
     if (minChapterPageInput && minChapterPageDisplay) {
         minChapterPageInput.addEventListener('input', () => {
             minChapterPageDisplay.textContent = String(minChapterPageInput.value);
@@ -666,16 +671,29 @@ function unhighlight() {
 async function handleFileSelect(e) {
     const files = Array.from(e.target.files || []).slice(0, 4);
     if (files.length) {
-        await processMultipleFiles(files);
+        try {
+            await processMultipleFiles(files);
+        } catch (error) {
+            console.error('Error in handleFileSelect:', error);
+            throw error; // Re-throw to be caught by the caller
+        }
     }
 }
 
 // Handle file drop
 async function handleDrop(e) {
     const dt = e.dataTransfer;
-    const files = Array.from(dt.files || []).filter(f => f.type === 'application/pdf').slice(0, 4);
-    if (files.length) {
-        await processMultipleFiles(files);
+    const files = Array.from(dt.files || [])
+        .filter(f => f.type === 'application/pdf')
+        .slice(0, 4);
+    
+    if (files.length > 0) {
+        try {
+            await processMultipleFiles(files);
+        } catch (error) {
+            console.error('Error processing dropped files:', error);
+            alert('Error processing the dropped files. Please try again.');
+        }
     }
 }
 
@@ -742,7 +760,20 @@ async function renderPages() {
     for (let i = 1; i <= numPages; i++) {
         await renderPage(i, { foundChapterStartRef: () => foundChapterStart, setFound: () => { foundChapterStart = true; } });
     }
-    
+
+    // After all cards are rendered, update each footer with accurate percentage
+    const cards = readerContent.querySelectorAll('.share-card');
+    cards.forEach(card => {
+        const index = parseInt(card.dataset.pageNumber, 10);
+        if (!isNaN(index) && totalPages > 0) {
+            const perc = Math.round((index / totalPages) * 100);
+            const footer = card.querySelector('.share-card-footer');
+            if (footer) {
+                footer.innerHTML = `<span class="share-card-page">Pg. ${index}</span><span class="share-card-progress">${perc}% read</span>`;
+            }
+        }
+    });
+
     // Scroll to first screen
     setTimeout(() => {
         const pageElement = document.querySelector(`.page[data-page-number="1"]`);
@@ -772,6 +803,11 @@ async function renderPage(pageNumber, opts = {}) {
         pageDiv.className = 'page';
         pageDiv.dataset.pageNumber = pageNumber;
         
+        // Add book name attribute if available
+        if (currentDocument && currentDocument.name) {
+            pageDiv.dataset.bookName = currentDocument.name.replace(/\.pdf$/i, '');
+        }
+        
         // Extract text content with normalization
         let textItems = '';
         try {
@@ -796,25 +832,62 @@ async function renderPage(pageNumber, opts = {}) {
         }
 
         if (textItems && textItems.length > 0) {
-            // Split into 4-sentence chunks
-            const chunks = splitIntoSentenceChunks(textItems, 4);
+            // Split into coherent, shareable chunks (shorter)
+            const chunks = splitIntoSmartChunks(textItems, { sentencesPerChunk: 2, minChars: 120, maxChars: 350 });
             for (const chunkText of chunks) {
                 const chunkDiv = document.createElement('div');
-                chunkDiv.className = 'page';
+                chunkDiv.className = 'page share-card';
                 if (currentDocument && currentDocument.name) {
                     chunkDiv.dataset.bookName = currentDocument.name;
                 }
                 const contentDiv = document.createElement('div');
-                contentDiv.className = 'page-content';
-                contentDiv.textContent = chunkText;
+                contentDiv.className = 'share-card-content';
+                
+                // Create content wrapper
+                const contentWrapper = document.createElement('div');
+                contentWrapper.className = 'content-wrapper';
+                
+                // Split first word to style distinctly
+                const match = String(chunkText).trim().match(/^(\S+)([\s\S]*)$/);
+                const fw = match ? match[1] : '';
+                const rest = match ? match[2] : String(chunkText).slice(fw.length);
+                
+                // Create card body with content
+                const cardBody = document.createElement('div');
+                cardBody.className = 'share-card-body';
+                cardBody.innerHTML = `<span class="first-word">${escapeHtml(fw)}</span>${escapeHtml(rest)}`;
+                
+                // Calculate reading progress percentage
+                const progressPercentage = Math.round(((totalPages + 1) / currentPdf.numPages) * 100);
+                
+                // Create footer with page number (percentage will be finalized after all cards render)
+                const cardFooter = document.createElement('div');
+                cardFooter.className = 'share-card-footer';
+                cardFooter.innerHTML = `<span class="share-card-page">Pg. ${totalPages + 1}</span><span class="share-card-progress">0% read</span>`;
+                
+                // Create book name element
+                const bookNameDiv = document.createElement('div');
+                bookNameDiv.className = 'book-name';
+                const bookName = currentDocument ? currentDocument.name.replace(/\.pdf$/i, '') : 'Untitled';
+                bookNameDiv.textContent = `- ${bookName}`;
+                console.log('Setting book name:', bookName); // Debug log
+                
+                // Assemble the card
+                contentWrapper.appendChild(cardBody);
+                contentWrapper.appendChild(cardFooter);
+                contentDiv.appendChild(contentWrapper);
+                contentDiv.appendChild(bookNameDiv);
+                
                 chunkDiv.appendChild(contentDiv);
                 totalPages += 1;
                 chunkDiv.dataset.pageNumber = String(totalPages);
+                
+                // Add the page to the reader
                 readerContent.appendChild(chunkDiv);
                 pages[totalPages] = { element: chunkDiv, rendered: true };
             }
         } else {
-            // Fallback: render the whole PDF page to a canvas as a single chunk
+            // Fallback: render the whole PDF page to a canvas as a single share-card
             if (foundChapterStart) {
                 const canvas = document.createElement('canvas');
                 const context = canvas.getContext('2d');
@@ -824,16 +897,44 @@ async function renderPage(pageNumber, opts = {}) {
                 canvas.height = Math.floor(fallbackViewport.height);
                 const renderContext = { canvasContext: context, viewport: fallbackViewport };
                 await page.render(renderContext).promise;
-                const canvasContainer = document.createElement('div');
-                canvasContainer.className = 'page';
+
+                const chunkDiv = document.createElement('div');
+                chunkDiv.className = 'page share-card';
                 if (currentDocument && currentDocument.name) {
-                    canvasContainer.dataset.bookName = currentDocument.name;
+                    chunkDiv.dataset.bookName = currentDocument.name;
                 }
-                canvasContainer.appendChild(canvas);
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'share-card-content';
+
+                const contentWrapper = document.createElement('div');
+                contentWrapper.className = 'content-wrapper';
+
+                const cardBody = document.createElement('div');
+                cardBody.className = 'share-card-body';
+                cardBody.appendChild(canvas);
+
+                const cardFooter = document.createElement('div');
+                cardFooter.className = 'share-card-footer';
+                // temporary percentage; accurate value set after full render
+                cardFooter.innerHTML = `<span class="share-card-page">Pg. ${totalPages + 1}</span><span class="share-card-progress">0% read</span>`;
+
+                const bookNameDiv = document.createElement('div');
+                bookNameDiv.className = 'book-name';
+                const bookName = currentDocument ? currentDocument.name.replace(/\.pdf$/i, '') : 'Untitled';
+                bookNameDiv.textContent = `- ${bookName}`;
+
+                contentWrapper.appendChild(cardBody);
+                contentWrapper.appendChild(cardFooter);
+                contentDiv.appendChild(contentWrapper);
+                contentDiv.appendChild(bookNameDiv);
+
+                chunkDiv.appendChild(contentDiv);
+
                 totalPages += 1;
-                canvasContainer.dataset.pageNumber = String(totalPages);
-                readerContent.appendChild(canvasContainer);
-                pages[totalPages] = { element: canvasContainer, rendered: true };
+                chunkDiv.dataset.pageNumber = String(totalPages);
+                readerContent.appendChild(chunkDiv);
+                pages[totalPages] = { element: chunkDiv, rendered: true };
             } else {
                 return null;
             }
@@ -850,38 +951,97 @@ async function renderPage(pageNumber, opts = {}) {
     }
 }
 
-// Split text into chunks of N sentences, keeping punctuation
-function splitIntoSentenceChunks(text, sentencesPerChunk = 4) {
-    // Split by sentence terminators while keeping them attached
-    const sentences = text
-        .split(/(?<=\.)\s+/)
+// Smart sentence segmentation and chunking for beautiful, shareable cards
+function splitIntoSmartChunks(text, { sentencesPerChunk = 4, minChars = 200, maxChars = 800 } = {}) {
+    if (!text) return [];
+    // Normalize spaces
+    const clean = text
+        .replace(/\s+/g, ' ')
+        .replace(/\s+([.,!?;:])/g, '$1')
+        .trim();
+
+    // Basic abbreviation list to avoid false splits (common EN + PT)
+    const abbreviations = [
+        'mr.', 'mrs.', 'ms.', 'dr.', 'prof.', 'sr.', 'sra.', 'srta.', 'vs.', 'etc.', 'e.g.', 'i.e.', 'p.ex.', 'ex.', 'no.', 'nº.', 'cap.', 'fig.'
+    ];
+
+    // Split by sentence end markers while keeping punctuation. Include !, ?, … and quotes
+    let rawSentences = clean
+        .split(/(?<=[.!?…])["')\]]*\s+/)
         .map(s => s.trim())
-        .filter(s => s.length > 0);
-    const chunks = [];
-    for (let i = 0; i < sentences.length; i += sentencesPerChunk) {
-        const group = sentences.slice(i, i + sentencesPerChunk);
-        chunks.push(group.join(' '));
+        .filter(Boolean);
+
+    // Merge sentences that are actually abbreviations endings
+    const sentences = [];
+    for (let i = 0; i < rawSentences.length; i++) {
+        const s = rawSentences[i];
+        const prev = sentences[sentences.length - 1];
+        const lowerPrev = prev ? prev.toLowerCase() : '';
+        const endsWithAbbrev = abbreviations.some(ab => lowerPrev.endsWith(ab));
+        if (prev && endsWithAbbrev) {
+            sentences[sentences.length - 1] = prev + ' ' + s;
+        } else {
+            sentences.push(s);
+        }
     }
+
+    // Now build chunks respecting min/max chars and sentence counts
+    const chunks = [];
+    let buffer = '';
+    let count = 0;
+    for (let i = 0; i < sentences.length; i++) {
+        const sentence = sentences[i];
+        if (buffer.length === 0) {
+            buffer = sentence;
+            count = 1;
+            continue;
+        }
+
+        // If adding the next sentence stays within maxChars or we haven't reached minChars/sentences yet, append it
+        const wouldBe = buffer + ' ' + sentence;
+        const needMoreForMin = buffer.length < minChars || count < Math.max(2, Math.floor(sentencesPerChunk / 2));
+        if (wouldBe.length <= maxChars || needMoreForMin) {
+            buffer = wouldBe;
+            count += 1;
+        } else {
+            chunks.push(buffer.trim());
+            buffer = sentence;
+            count = 1;
+        }
+    }
+    if (buffer) chunks.push(buffer.trim());
+
     return chunks;
 }
 
-// Update progress bar and text
+// Simple HTML escaper for safe innerHTML injection of text content
+function escapeHtml(str) {
+    return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+}
+
+// Update progress bar, text, and percentage
 function updateProgress(currentPage) {
-    if (!totalPages) return;
-    
     const progress = Math.round((currentPage / totalPages) * 100);
     progressBar.style.width = `${progress}%`;
     progressText.textContent = `${progress}%`;
-    
-    // Update current page indicator
     currentPageEl.textContent = currentPage;
     pageIndicator.textContent = `Page ${currentPage} of ${totalPages}`;
     
-    // Update document progress
+    // Update progress percentage in page info
+    const progressPercentage = document.querySelector('.progress-percentage');
+    if (progressPercentage) {
+        progressPercentage.textContent = `(${progress}%)`;
+    }
+    
+    // Update current document progress
     if (currentDocument) {
         currentDocument.currentPage = currentPage;
         currentDocument.progress = progress;
-        currentDocument.lastOpened = new Date().toISOString();
         saveToRecentDocuments(currentDocument);
     }
 }
@@ -913,9 +1073,7 @@ function handleScroll() {
                     // update visual current state
                     const prevCurrent = document.querySelector('.page.current');
                     if (prevCurrent) prevCurrent.classList.remove('current');
-                    element.classList.add('enter-anim');
                     element.classList.add('current');
-                    setTimeout(() => element.classList.remove('enter-anim'), 400);
                 }
                 break;
             }
@@ -964,8 +1122,7 @@ function scrollToPage(pageNumber) {
     const pageElement = document.querySelector(`.page[data-page-number="${pageNumber}"]`);
     if (pageElement) {
         isScrolling = true;
-        pageElement.classList.add('enter-anim');
-        pageElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        pageElement.scrollIntoView({ behavior: 'auto', block: 'start' });
         updateProgress(pageNumber);
         updateNavigation();
         if (pageElement.dataset.bookName) {
@@ -981,7 +1138,6 @@ function scrollToPage(pageNumber) {
         // Reset scrolling flag after animation
         setTimeout(() => {
             isScrolling = false;
-            pageElement.classList.remove('enter-anim');
         }, 500);
     }
 }
@@ -1047,19 +1203,12 @@ function updateLineHeight() {
     saveSettings();
 }
 
-// Update theme
-function updateTheme() {
-    const theme = themeSelect.value;
-    document.documentElement.setAttribute('data-theme', theme);
-    saveSettings();
-}
-
 // Save settings to localStorage
 function saveSettings() {
     const settings = {
         fontSize: fontSizeInput.value,
         lineHeight: lineHeightInput.value,
-        theme: themeSelect.value,
+        darkMode: document.documentElement.getAttribute('data-theme') === 'dark',
         skipFrontMatter: !!(skipFrontMatterCheckbox && skipFrontMatterCheckbox.checked),
         minChapterPage: minChapterPageInput ? parseInt(minChapterPageInput.value, 10) : 5
     };
@@ -1082,10 +1231,12 @@ function loadSettings() {
             document.documentElement.style.setProperty('--line-height', settings.lineHeight);
         }
         
-        if (settings.theme) {
-            themeSelect.value = settings.theme;
-            document.documentElement.setAttribute('data-theme', settings.theme);
+        if (settings.darkMode) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
         }
+        
         if (typeof settings.skipFrontMatter === 'boolean' && skipFrontMatterCheckbox) {
             skipFrontMatterCheckbox.checked = settings.skipFrontMatter;
         }

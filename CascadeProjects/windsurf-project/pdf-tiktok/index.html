@@ -61,12 +61,8 @@
             <div id="action-sheet" class="action-sheet" aria-hidden="true">
                 <div class="action-sheet-handle" aria-hidden="true"></div>
                 <div class="action-sheet-header">Options</div>
+                <button class="action-sheet-item" id="action-toggle-dark-mode">Toggle Dark Mode</button>
                 <button class="action-sheet-item" id="action-add-pdfs">Add PDFs</button>
-                <button class="action-sheet-item" id="action-bg-color">Background Color…</button>
-                <button class="action-sheet-item" id="action-bg-image">Background Image…</button>
-                <button class="action-sheet-item destructive" id="action-bg-clear">Clear Background</button>
-                <input type="color" id="hidden-color-input" style="display:none;" />
-                <input type="file" id="hidden-image-input" accept="image/*" style="display:none;" />
             </div>
 
             <div class="reader-controls">
@@ -77,6 +73,7 @@
                 </button>
                 <div class="page-info">
                     <span id="current-page">1</span>/<span id="total-pages">1</span>
+                    <span class="progress-percentage">(0%)</span>
                 </div>
                 <button id="next-page" class="control-btn">
                     <svg viewBox="0 0 24 24" width="24" height="24">
@@ -99,14 +96,6 @@
                     <div class="setting-option">
                         <label for="line-height">Line Height</label>
                         <input type="range" id="line-height" min="1.2" max="2" step="0.1" value="1.5">
-                    </div>
-                    <div class="setting-option">
-                        <label for="theme">Theme</label>
-                        <select id="theme">
-                            <option value="light">Light</option>
-                            <option value="dark">Dark</option>
-                            <option value="sepia">Sepia</option>
-                        </select>
                     </div>
                     <div class="setting-option">
                         <label for="skip-front-matter" style="display:flex;align-items:center;gap:.5rem;">

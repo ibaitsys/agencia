@@ -1,18 +1,18 @@
 :root {
     --primary-color: #2563eb;
     --primary-hover: #1d4ed8;
-    --bg-color: #ffffff;
+    --bg-color: #f5f5f5;
     --text-color: #1f2937;
     --text-secondary: #6b7280;
     --border-color: #e5e7eb;
-    --card-bg: #f9fafb;
+    --card-bg: #ffffff;
     --progress-fill: #2563eb;
     --progress-bg: #e5e7eb;
-    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --radius-sm: 0.375rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.75rem;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
 }
 
 /* Slide-up Action Sheet */
@@ -262,7 +262,7 @@ h1 {
     padding-bottom: calc(140px + env(safe-area-inset-bottom, 24px));
     display: block;
     scroll-snap-type: y mandatory;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
 }
 
 .page {
@@ -293,8 +293,171 @@ h1 {
     opacity: 1;
     box-shadow: 0 12px 24px rgba(0,0,0,0.12);
 }
-.page.enter-anim {
-    animation: slideUpIn 320ms ease both;
+/* Sliding animation disabled */
+
+/* Shareable Card styling for chunks */
+.share-card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+}
+
+.share-card-content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 22px;
+    max-width: 860px;
+    margin: 0 auto;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    position: relative;
+}
+
+.content-wrapper {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.share-card-body {
+    flex-grow: 1;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    line-height: 1.6;
+}
+
+.share-card-footer {
+    margin-top: auto;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9em;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.share-card-progress {
+    font-weight: 600;
+    color: var(--primary-color);
+    background: rgba(37, 99, 235, 0.1);
+    padding: 0.2rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.85em;
+}
+
+/* Book name at bottom of card */
+.book-name {
+    margin: 1rem 0 0;
+    padding: 0.75rem 0 0;
+    font-size: 0.95em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    text-align: right;
+    border-top: 1px solid var(--border-color);
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+}
+
+.share-card-content {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    background: #ffffff;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 22px;
+    max-width: 860px;
+    margin: 0 auto;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    position: relative;
+    min-height: 0; /* Allow content to scroll if needed */
+}
+
+[data-theme="dark"] .share-card-content {
+    background: var(--card-bg);
+    border-color: var(--border-color);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+}
+
+.share-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.share-card-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    color: var(--text-color);
+    opacity: 0.9;
+}
+
+.share-card-body {
+    font-size: 1.12rem;
+    line-height: 1.85;
+    white-space: pre-wrap;
+}
+
+/* Drop cap: make the first letter larger and accent-colored */
+.share-card-body.dropcap::first-letter {
+    float: left;
+    font-size: 3rem;
+    line-height: 0.9;
+    font-weight: 800;
+    margin-right: 10px;
+    margin-top: 4px;
+    color: var(--primary-color);
+}
+
+/* Improve text rhythm for screenshots */
+.share-card-content {
+    letter-spacing: 0.005em;
+    padding-left: 26px;
+    position: relative;
+}
+
+.share-card-body .first-word {
+    font-weight: 800;
+    color: var(--primary-color);
+    font-size: 1.25em;
+    line-height: 1.1;
+    display: inline-block;
+    margin-right: 6px;
+}
+
+.share-card-footer {
+    margin-top: 14px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.share-card-page {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    background: rgba(0,0,0,0.06);
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+[data-theme="dark"] .share-card-page {
+    background: rgba(255,255,255,0.08);
 }
 
 /* Background using book cover */
@@ -315,17 +478,31 @@ h1 {
     pointer-events: none;
 }
 
+/* Book name at bottom of card */
+.book-name {
+    margin: 0;
+    padding: 1rem 1.5rem 0.5rem;
+    font-size: 0.85em;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-align: right;
+    border-top: 1px solid var(--border-color);
+    font-style: italic;
+    background: var(--card-bg);
+    margin-top: auto; /* Push to bottom */
+}
+
 /* Framed text area over the background */
 .page-content.framed {
     position: relative;
     background: rgba(255, 255, 255, 0.92);
     color: var(--text-color);
-    border: 1px solid var(--border-color);
+    border: none;
     border-radius: var(--radius-md);
     padding: 1.25rem 1.5rem;
     max-width: 800px;
     margin: 0 auto; /* center the text block */
-    box-shadow: var(--shadow-md);
+    box-shadow: none;
 }
 
 /* Canvas fallback for scanned PDFs */
@@ -340,6 +517,7 @@ h1 {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     padding: 1rem;
     border-top: 1px solid var(--border-color);
     background-color: var(--bg-color);
@@ -409,7 +587,7 @@ h1 {
     width: 280px;
     background-color: var(--card-bg);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
+    box-shadow: none;
     padding: 1rem;
     margin-bottom: 1rem;
     opacity: 0;
