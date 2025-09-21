@@ -1,3 +1,24 @@
+// Update bottom info panel title and subtitle
+function updateInfoPanel() {
+    if (infoTitle) infoTitle.textContent = documentTitle ? documentTitle.textContent : '';
+    if (infoSubtitle) infoSubtitle.textContent = `Page ${currentPageNum} of ${totalPages || 1}`;
+}
+
+// Slide-up action sheet helpers
+function openActionSheet() {
+    if (!actionSheet || !actionSheetOverlay) return;
+    actionSheet.classList.add('open');
+    actionSheet.setAttribute('aria-hidden', 'false');
+    actionSheetOverlay.style.display = 'block';
+}
+
+function closeActionSheet() {
+    if (!actionSheet || !actionSheetOverlay) return;
+    actionSheet.classList.remove('open');
+    actionSheet.setAttribute('aria-hidden', 'true');
+    actionSheetOverlay.style.display = 'none';
+}
+
 // Initialize PDF.js
 // When opened via file://, some browsers block workers; fall back to no-worker mode
 if (typeof pdfjsLib !== 'undefined') {
@@ -8,6 +29,24 @@ if (typeof pdfjsLib !== 'undefined') {
   } else {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
   }
+
+// Background settings helpers
+const BG_SETTINGS_KEY = 'readerBackgroundSettings';
+function getBackgroundSettings() {
+    try {
+        return JSON.parse(localStorage.getItem(BG_SETTINGS_KEY) || '{}');
+    } catch { return {}; }
+}
+function setBackgroundSettings(settings) {
+    localStorage.setItem(BG_SETTINGS_KEY, JSON.stringify(settings || {}));
+}
+function applyBackgroundFromSettings() {
+    const s = getBackgroundSettings();
+    readerContent.style.backgroundImage = s.image ? `url(${s.image})` : '';
+    readerContent.style.backgroundSize = s.image ? 'cover' : '';
+    readerContent.style.backgroundPosition = s.image ? 'center' : '';
+    readerContent.style.backgroundColor = s.color || '';
+}
 
 // Heuristic: identify Table of Contents/summary-like pages
 function isLikelyTOC(text) {
@@ -196,7 +235,7 @@ function interleaveBooksIntoScreens(books) {
     totalPages = 0;
     currentPageNum = 1;
     totalPagesEl.textContent = '0';
-    documentTitle.textContent = books.map(b => b.name).join(' • ');
+    documentTitle.textContent = books.length === 1 ? books[0].name : books.map(b => b.name).join(' • ');
 
     // Round-robin until all chunks exhausted
     const positions = books.map(() => 0);
@@ -212,13 +251,10 @@ function interleaveBooksIntoScreens(books) {
 
             // Create screen
             const screen = document.createElement('div');
-            screen.className = 'page book-bg';
-            if (book.cover) {
-                screen.style.backgroundImage = `url(${book.cover})`;
-            }
+            screen.className = 'page';
 
             const content = document.createElement('div');
-            content.className = 'page-content framed';
+            content.className = 'page-content';
 
             if (chunk.type === 'text') {
                 content.textContent = chunk.content;
@@ -231,6 +267,8 @@ function interleaveBooksIntoScreens(books) {
                 content.appendChild(img);
             }
 
+            // mark book name on screen for title updates
+            screen.dataset.bookName = book.name;
             screen.appendChild(content);
             totalPages += 1;
             screen.dataset.pageNumber = String(totalPages);
@@ -249,6 +287,10 @@ function interleaveBooksIntoScreens(books) {
             first.scrollIntoView({ behavior: 'auto', block: 'start' });
             updateProgress(1);
             updateNavigation();
+            // set title to first screen's book
+            const firstBook = first.dataset.bookName;
+            if (firstBook) documentTitle.textContent = firstBook;
+            updateInfoPanel();
         }
     }, 100);
 }
@@ -278,7 +320,22 @@ const skipFrontMatterCheckbox = document.getElementById('skip-front-matter');
 const minChapterPageInput = document.getElementById('min-chapter-page');
 const minChapterPageDisplay = document.getElementById('min-chapter-page-display');
 const recentDocsContainer = document.getElementById('recent-docs');
-const addFilesBtn = document.getElementById('add-files-btn');
+// Info panel elements (bottom polished panel)
+const infoPanel = document.getElementById('info-panel');
+const infoTitle = document.getElementById('info-title');
+const infoSubtitle = document.getElementById('info-subtitle');
+// Action sheet elements
+const actionSheet = document.getElementById('action-sheet');
+const actionSheetOverlay = document.getElementById('action-sheet-overlay');
+// Header more menu elements
+const moreMenuBtn = document.getElementById('more-menu-btn');
+const moreMenu = document.getElementById('more-menu');
+const actionAddPdfs = document.getElementById('action-add-pdfs');
+const actionBgColor = document.getElementById('action-bg-color');
+const actionBgImage = document.getElementById('action-bg-image');
+const actionBgClear = document.getElementById('action-bg-clear');
+const hiddenColorInput = document.getElementById('hidden-color-input');
+const hiddenImageInput = document.getElementById('hidden-image-input');
 
 // State
 let currentPdf = null;
@@ -290,6 +347,7 @@ let pages = [];         // pages[screenNumber] = { element, rendered }
 let booksState = [];
 let isScrolling = false;
 let scrollTimeout = null;
+let wheelCooldown = false;
 let currentDocument = {
     name: '',
     lastOpened: null,
@@ -302,6 +360,13 @@ let currentDocument = {
 const RECENT_DOCS_KEY = 'recentDocuments';
 const MAX_RECENT_DOCS = 5;
 
+// Touch swipe state
+let touchStartX = 0;
+let touchStartY = 0;
+let touchActive = false;
+const SWIPE_THRESHOLD_PX = 40; // min vertical movement to trigger
+const SWIPE_HORIZONTAL_TOLERANCE_PX = 60; // ignore if too horizontal
+
 // Initialize the app
 function init() {
     console.log('Initializing app...');
@@ -313,7 +378,10 @@ function init() {
     
     setupEventListeners();
     loadSettings();
+    applyBackgroundFromSettings();
     loadRecentDocuments();
+    // Initialize info panel with starting values
+    updateInfoPanel();
     
     console.log('App initialized');
 }
@@ -416,6 +484,139 @@ function setupEventListeners() {
     
     // Handle scroll events for infinite scrolling
     readerContent.addEventListener('scroll', handleScroll);
+    // Toggle more menu
+    if (moreMenuBtn && moreMenu) {
+        moreMenuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            moreMenu.style.display = moreMenu.style.display === 'none' || moreMenu.style.display === '' ? 'block' : 'none';
+        });
+        document.addEventListener('click', (e) => {
+            if (moreMenu.style.display === 'block' && !moreMenu.contains(e.target) && e.target !== moreMenuBtn) {
+                moreMenu.style.display = 'none';
+            }
+        });
+    }
+    // Open action sheet when tapping the info panel
+    if (infoPanel) {
+        infoPanel.addEventListener('click', () => {
+            openActionSheet();
+        });
+    }
+    // Close when overlay tapped
+    if (actionSheetOverlay) {
+        actionSheetOverlay.addEventListener('click', () => closeActionSheet());
+    }
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && actionSheet && actionSheet.classList.contains('open')) {
+            closeActionSheet();
+        }
+    });
+
+    // Menu actions (now in action sheet)
+    if (actionAddPdfs) {
+        actionAddPdfs.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeActionSheet();
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pdf';
+            input.multiple = true;
+            input.style.display = 'none';
+            input.addEventListener('change', async () => {
+                const capacity = Math.max(0, 4 - booksState.length);
+                const files = Array.from(input.files || []).slice(0, capacity);
+                if (files.length > 0) {
+                    await processAdditionalFiles(files);
+                }
+                document.body.removeChild(input);
+            });
+            document.body.appendChild(input);
+            input.click();
+        });
+    }
+    if (actionBgColor && hiddenColorInput) {
+        actionBgColor.addEventListener('click', () => {
+            moreMenu.style.display = 'none';
+            hiddenColorInput.value = getBackgroundSettings().color || '#ffffff';
+            hiddenColorInput.click();
+        });
+        hiddenColorInput.addEventListener('change', () => {
+            const color = hiddenColorInput.value;
+            const settings = getBackgroundSettings();
+            settings.color = color;
+            settings.image = '';
+            setBackgroundSettings(settings);
+            applyBackgroundFromSettings();
+        });
+    }
+    if (actionBgImage && hiddenImageInput) {
+        actionBgImage.addEventListener('click', () => {
+            closeActionSheet();
+            hiddenImageInput.click();
+        });
+        hiddenImageInput.addEventListener('change', () => {
+            const file = (hiddenImageInput.files || [])[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const settings = getBackgroundSettings();
+                settings.image = reader.result;
+                setBackgroundSettings(settings);
+                applyBackgroundFromSettings();
+            };
+            reader.readAsDataURL(file);
+            hiddenImageInput.value = '';
+        });
+    }
+    if (actionBgClear) {
+        actionBgClear.addEventListener('click', () => {
+            closeActionSheet();
+            setBackgroundSettings({ color: '', image: '' });
+            applyBackgroundFromSettings();
+        });
+    }
+    // Debounced wheel-based paging (TikTok-like)
+    readerContent.addEventListener('wheel', (e) => {
+        if (wheelCooldown) return;
+        if (Math.abs(e.deltaY) < 20) return; // ignore tiny scrolls
+        wheelCooldown = true;
+        if (e.deltaY > 0) {
+            goToNextPage();
+        } else {
+            goToPreviousPage();
+        }
+        setTimeout(() => { wheelCooldown = false; }, 450);
+    }, { passive: true });
+    // Touch gestures for vertical swipe
+    readerContent.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length === 0) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+        touchActive = true;
+    }, { passive: true });
+    readerContent.addEventListener('touchmove', (e) => {
+        // No-op: allow native scroll; we'll decide on end
+    }, { passive: true });
+    readerContent.addEventListener('touchend', (e) => {
+        if (!touchActive) return;
+        touchActive = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        // If gesture is too horizontal, ignore
+        if (Math.abs(dx) > SWIPE_HORIZONTAL_TOLERANCE_PX) return;
+        if (Math.abs(dy) < SWIPE_THRESHOLD_PX) return;
+        if (dy < 0) {
+            // swipe up -> next
+            goToNextPage();
+        } else {
+            // swipe down -> prev
+            goToPreviousPage();
+        }
+    }, { passive: true });
     
     // Handle keyboard navigation
     document.addEventListener('keydown', handleKeyDown);
@@ -549,6 +750,13 @@ async function renderPages() {
             pageElement.scrollIntoView({ behavior: 'auto', block: 'start' });
             updateProgress(1);
             updateNavigation();
+            if (pageElement.dataset.bookName) {
+                documentTitle.textContent = pageElement.dataset.bookName;
+            }
+            // mark as current visually
+            document.querySelectorAll('.page.current').forEach(el => el.classList.remove('current'));
+            pageElement.classList.add('current');
+            updateInfoPanel();
         }
     }, 100);
 }
@@ -593,6 +801,9 @@ async function renderPage(pageNumber, opts = {}) {
             for (const chunkText of chunks) {
                 const chunkDiv = document.createElement('div');
                 chunkDiv.className = 'page';
+                if (currentDocument && currentDocument.name) {
+                    chunkDiv.dataset.bookName = currentDocument.name;
+                }
                 const contentDiv = document.createElement('div');
                 contentDiv.className = 'page-content';
                 contentDiv.textContent = chunkText;
@@ -615,6 +826,9 @@ async function renderPage(pageNumber, opts = {}) {
                 await page.render(renderContext).promise;
                 const canvasContainer = document.createElement('div');
                 canvasContainer.className = 'page';
+                if (currentDocument && currentDocument.name) {
+                    canvasContainer.dataset.bookName = currentDocument.name;
+                }
                 canvasContainer.appendChild(canvas);
                 totalPages += 1;
                 canvasContainer.dataset.pageNumber = String(totalPages);
@@ -672,7 +886,7 @@ function updateProgress(currentPage) {
     }
 }
 
-// Handle scroll events for infinite scrolling
+// Handle scroll events for vertical navigation
 function handleScroll() {
     if (isScrolling) return;
     
@@ -680,13 +894,11 @@ function handleScroll() {
     scrollTimeout = setTimeout(() => {
         const scrollPosition = readerContent.scrollTop + (readerContent.clientHeight / 2);
         const pageElements = document.querySelectorAll('.page');
-        
-        // Find the current page based on scroll position
         for (let i = 0; i < pageElements.length; i++) {
             const element = pageElements[i];
             const rect = element.getBoundingClientRect();
-            const elementMiddle = rect.top + (rect.height / 2) - readerContent.getBoundingClientRect().top;
-            
+            const containerRect = readerContent.getBoundingClientRect();
+            const elementMiddle = rect.top - containerRect.top + (rect.height / 2);
             if (elementMiddle >= 0 && elementMiddle <= readerContent.clientHeight) {
                 const pageNumber = parseInt(element.dataset.pageNumber);
                 if (pageNumber !== currentPageNum) {
@@ -694,6 +906,16 @@ function handleScroll() {
                     updateProgress(currentPageNum);
                     updateNavigation();
                     loadAdjacentPages();
+                    if (element.dataset.bookName) {
+                        documentTitle.textContent = element.dataset.bookName;
+                    }
+                    updateInfoPanel();
+                    // update visual current state
+                    const prevCurrent = document.querySelector('.page.current');
+                    if (prevCurrent) prevCurrent.classList.remove('current');
+                    element.classList.add('enter-anim');
+                    element.classList.add('current');
+                    setTimeout(() => element.classList.remove('enter-anim'), 400);
                 }
                 break;
             }
@@ -737,18 +959,29 @@ function goToNextPage() {
     }
 }
 
-// Scroll to specific page
+// Scroll to specific page (vertical)
 function scrollToPage(pageNumber) {
     const pageElement = document.querySelector(`.page[data-page-number="${pageNumber}"]`);
     if (pageElement) {
         isScrolling = true;
+        pageElement.classList.add('enter-anim');
         pageElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
         updateProgress(pageNumber);
         updateNavigation();
+        if (pageElement.dataset.bookName) {
+            documentTitle.textContent = pageElement.dataset.bookName;
+        }
+        updateInfoPanel();
+        const currentPageElement = document.querySelector(`.page[data-page-number="${currentPageNum}"]`);
+        if (currentPageElement) {
+            currentPageElement.classList.remove('current');
+        }
+        pageElement.classList.add('current');
         
         // Reset scrolling flag after animation
         setTimeout(() => {
             isScrolling = false;
+            pageElement.classList.remove('enter-anim');
         }, 500);
     }
 }

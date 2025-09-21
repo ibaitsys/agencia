@@ -15,6 +15,68 @@
     --radius-lg: 0.75rem;
 }
 
+/* Slide-up Action Sheet */
+.action-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 25;
+}
+
+.action-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    box-shadow: 0 -8px 24px rgba(0,0,0,0.15);
+    transform: translateY(100%);
+    transition: transform 280ms ease;
+    z-index: 30;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 24px));
+}
+
+.action-sheet.open {
+    transform: translateY(0%);
+}
+
+.action-sheet-handle {
+    width: 44px;
+    height: 4px;
+    background: #ddd;
+    border-radius: 2px;
+    margin: 8px auto 12px;
+}
+
+.action-sheet-header {
+    font-weight: 600;
+    font-size: 15px;
+    color: #111;
+    margin-bottom: 8px;
+}
+
+.action-sheet-item {
+    width: 100%;
+    text-align: left;
+    padding: 12px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #111;
+    cursor: pointer;
+}
+
+.action-sheet-item:hover {
+    background: rgba(0,0,0,0.04);
+}
+
+.action-sheet-item.destructive {
+    color: #b91c1c;
+}
+
 /* Dark theme variables */
 [data-theme="dark"] {
     --bg-color: #111827;
@@ -60,7 +122,6 @@ body {
 }
 
 .screen {
-    position: absolute;
     top: 0;
     left: 0;
     width: 100%;
@@ -195,8 +256,11 @@ h1 {
 .reader-content {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     padding: 1rem;
+    padding-bottom: calc(140px + env(safe-area-inset-bottom, 24px));
+    display: block;
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
 }
@@ -217,6 +281,20 @@ h1 {
     word-wrap: break-word;
     overflow-wrap: break-word;
     hyphens: auto;
+}
+
+/* Fun transition: active page pops slightly with fade */
+.page {
+    transition: transform 280ms ease, opacity 280ms ease, box-shadow 280ms ease;
+    opacity: 0.92;
+}
+.page.current {
+    transform: translateY(0) scale(1.0);
+    opacity: 1;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+}
+.page.enter-anim {
+    animation: slideUpIn 320ms ease both;
 }
 
 /* Background using book cover */
@@ -328,7 +406,7 @@ h1 {
     position: absolute;
     bottom: 60px;
     right: 0;
-    width: 250px;
+    width: 280px;
     background-color: var(--card-bg);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
@@ -367,6 +445,7 @@ h1 {
     border-radius: 3px;
     background: var(--border-color);
     outline: none;
+    appearance: none;
     -webkit-appearance: none;
 }
 
@@ -377,6 +456,29 @@ h1 {
     border-radius: 50%;
     background: var(--primary-color);
     cursor: pointer;
+}
+
+.setting-option input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    cursor: pointer;
+}
+
+/* Upload button polish */
+label#browse-btn.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+}
+
+@media (max-width: 480px) {
+    label#browse-btn.btn {
+        width: 100%;
+        min-width: 0;
+    }
 }
 
 .setting-option select {
@@ -440,11 +542,37 @@ h1 {
     color: var(--text-secondary);
 }
 
+/* More menu (three dots) */
+.more-menu {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    min-width: 180px;
+    padding: 0.25rem;
+    z-index: 20;
+}
+.more-item {
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-color);
+}
+.more-item:hover { background: rgba(0,0,0,0.06); }
+.more-sep { border: none; border-top: 1px solid var(--border-color); margin: 0.25rem 0; }
+
 /* Responsive Adjustments */
 @media (max-width: 768px) {
     .page {
-        font-size: 1.1rem;
-        padding: 1.5rem;
+        font-size: 1.05rem;
+        padding: 1rem;
     }
     
     .upload-container {
@@ -456,8 +584,19 @@ h1 {
     }
     
     .settings-menu {
-        width: 280px;
-        right: -120px;
+        position: fixed;
+        bottom: 84px;
+        right: 12px;
+        width: calc(100vw - 24px);
+        max-width: 360px;
+    }
+    .btn {
+        padding: 0.65rem 1rem;
+        font-size: 0.95rem;
+    }
+    .reader-header .btn {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
     }
 }
 
@@ -469,4 +608,94 @@ h1 {
 
 .fade-in {
     animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes slideUpIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Bottom Info Panel (TikTok-style) */
+#reader-screen .info-panel {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    background: rgba(255,255,255,0.95);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 24px));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    z-index: 20;
+    backdrop-filter: saturate(120%) blur(6px);
+}
+
+#reader-screen .info-text {
+    flex: 1;
+    min-width: 0;
+}
+
+#reader-screen .info-text h2 {
+    font-size: 18px;
+    margin-bottom: 4px;
+    color: #111;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#reader-screen .info-text p {
+    font-size: 14px;
+    color: #333;
+}
+
+#reader-screen .info-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#reader-screen .info-actions a {
+    padding: 8px 12px;
+    background: #7c3aed;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* Floating menu button (gear) */
+.floating-menu {
+    position: fixed;
+    right: 16px;
+    bottom: calc(110px + env(safe-area-inset-bottom, 24px));
+    z-index: 30;
+}
+
+.floating-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    background: #7c3aed;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+    cursor: pointer;
+}
+
+.floating-btn:hover { filter: brightness(1.05); }
+.floating-btn:active { transform: scale(0.98); }
+
+/* Position the dropdown menu anchored to the floating button */
+.floating-menu .more-menu {
+    position: absolute;
+    right: 0;
+    bottom: 56px;
 }
